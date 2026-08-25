@@ -167,7 +167,7 @@ export const CameraCapture = forwardRef<CameraCaptureHandle, CameraCaptureProps>
       ref={videoRef}
       className={clsx(
         "object-cover [transform:scaleX(-1)]",
-        isChrome ? "sr-only" : "absolute inset-0 h-full w-full",
+        isChrome ? "pointer-events-none fixed -left-[9999px] top-0 h-48 w-48 opacity-0" : "absolute inset-0 h-full w-full",
       )}
       playsInline
       muted

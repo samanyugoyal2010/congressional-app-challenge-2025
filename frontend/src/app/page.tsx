@@ -429,7 +429,7 @@ export default function Home() {
                   >
                     {!previewUrl && !cameraStream && (
                       <div className="flex flex-col items-center justify-center gap-3 px-8 text-center">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/80 bg-white/70 text-stone-700 shadow-sm">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/80 bg-white/70 text-ink shadow-sm">
                           <Upload className="h-5 w-5" />
                         </div>
                         <div>
@@ -540,7 +540,11 @@ export default function Home() {
                 )}
 
                 <div className="grid gap-5 lg:grid-cols-[auto_1fr] lg:items-center">
-                  <LiquidGauge confidence={prediction?.confidence ?? 0} severity={severity} />
+                  <LiquidGauge
+                    confidence={prediction?.confidence ?? null}
+                    severity={severity}
+                    label="Malignancy probability"
+                  />
                   <div className="space-y-3 text-sm text-ink">
                     {prediction ? (
                       <>
@@ -570,7 +574,7 @@ export default function Home() {
                   recommendations={recommendations}
                   error={recommendationError}
                   isLoading={isRecommendationsLoading}
-                  empty={!prediction}
+                  empty="Run an analysis to receive clinician-ready recommendations."
                   predictionReady={Boolean(prediction)}
                 />
 
@@ -752,12 +756,12 @@ export default function Home() {
           transition={baseTransition}
           className="scroll-mt-24 space-y-8"
         >
-          <Glass material="regular" className="rounded-[1.75rem] p-6 sm:p-8">
-            <div className="mb-6 space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">FAQ</p>
-              <h2 className={clsx(displayFont, "text-3xl text-ink")}>Frequently asked questions</h2>
-              <p className="text-ink-muted">All responses are reviewed by medical advisors to ensure clinical accuracy.</p>
-            </div>
+          <div className="mb-6 space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">FAQ</p>
+            <h2 className={clsx(displayFont, "text-3xl text-ink")}>Frequently asked questions</h2>
+            <p className="text-ink-muted">All responses are reviewed by medical advisors to ensure clinical accuracy.</p>
+          </div>
+          <div>
             <Accordion
               items={faqItems.map((faq, index) => ({
                 id: `faq-${index + 1}`,
@@ -765,7 +769,7 @@ export default function Home() {
                 children: <p className="text-sm leading-relaxed text-ink-muted">{faq.answer}</p>,
               }))}
             />
-          </Glass>
+          </div>
 
           <footer>
             <Glass material="thick" className="flex flex-col gap-6 rounded-[1.75rem] p-8 text-sm text-ink-muted md:flex-row md:items-center md:justify-between">
