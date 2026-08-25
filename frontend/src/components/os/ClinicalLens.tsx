@@ -42,6 +42,9 @@ export function ClinicalLens({
     const node = videoRef.current;
     if (!node) return;
     node.srcObject = cameraStream;
+    if (cameraStream) {
+      void node.play().catch(() => undefined);
+    }
     return () => {
       node.srcObject = null;
     };
@@ -92,7 +95,7 @@ export function ClinicalLens({
         {previewUrl ? (
           <Image
             src={previewUrl}
-            alt="Lesion optical preview"
+            alt="Uploaded lesion preview"
             fill
             unoptimized
             className="ds-lens__media object-cover"

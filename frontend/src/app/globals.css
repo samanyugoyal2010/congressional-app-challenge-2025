@@ -257,6 +257,14 @@ body {
   border-radius: 50%;
 }
 
+.ds-lens__well img,
+.ds-lens__well video {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+
 .ds-lens__media,
 .ds-lens__empty {
   height: 100%;

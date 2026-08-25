@@ -77,7 +77,7 @@ export function CapsuleNav() {
               href={`#${item.id}`}
               aria-current={isCurrent ? "true" : undefined}
               className={clsx(
-                "rounded-full px-3.5 py-1.5 text-sm tracking-wide transition-colors",
+                "inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-sm tracking-wide transition-colors",
                 isCurrent ? "bg-ink text-porcelain" : "text-ink-muted hover:text-ink",
               )}
             >

@@ -45,7 +45,7 @@ export function NotificationStack({
     cards.push({
       key: predictionReady ? "ready" : "empty",
       tone: predictionReady ? "ready" : "note",
-      body: empty,
+      body: predictionReady ? "Fetching tailored recommendations..." : empty,
     });
   }
 

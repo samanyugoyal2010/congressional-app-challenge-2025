@@ -364,11 +364,11 @@ export default function Home() {
       <main className="mx-auto flex min-h-screen max-w-6xl flex-col gap-16 px-5 pb-24 pt-8 sm:px-8 lg:px-10">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl space-y-2">
-            <p className={clsx(displayFont, "text-sm font-medium tracking-[0.22em] text-ink-muted uppercase")}>
-              DermaSense
+            <p className="inline-flex items-center gap-2 text-sm font-medium tracking-[0.18em] text-teal-deep uppercase">
+              <Sparkles className="h-4 w-4" /> Precision Dermatology Assistant
             </p>
-            <h1 className={clsx(displayFont, "text-balance text-3xl tracking-tight text-ink sm:text-4xl")}>
-              Clinical lens OS for dermatoscopic decision support.
+            <h1 className={clsx(displayFont, "text-balance text-3xl tracking-tight text-ink sm:text-5xl")}>
+              Accelerate skin cancer detection with confidence-driven AI insights.
             </h1>
             <p className="max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
               DermaSense pairs your clinical expertise with a fine-tuned ResNet50 model trained on multi-institution dermatoscopic datasets, reducing false positives while keeping patient safety at the forefront.
@@ -427,7 +427,7 @@ export default function Home() {
                     isLoading={isLoading}
                   >
                     {!previewUrl && !cameraStream && (
-                      <div className="max-w-[15rem] rounded-full border border-white/80 bg-white/75 px-4 py-3 text-center shadow-sm">
+                      <div className="max-w-[15rem] rounded-[1.5rem] border border-white/70 bg-white/35 px-4 py-3 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md">
                         <p className="text-sm font-medium text-ink">
                           {selectedFile ? selectedFile.name : "Drop your dermatoscopic image here"}
                         </p>
@@ -495,7 +495,7 @@ export default function Home() {
                       </>
                     )}
                   </button>
-                  {isCameraOpen && cameraRef.current?.isReady && (
+                  {isCameraOpen && Boolean(cameraStream) && (
                     <button
                       type="button"
                       onClick={() => cameraRef.current?.capture()}

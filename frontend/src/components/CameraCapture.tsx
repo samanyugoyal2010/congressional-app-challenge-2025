@@ -167,7 +167,7 @@ export const CameraCapture = forwardRef<CameraCaptureHandle, CameraCaptureProps>
       ref={videoRef}
       className={clsx(
         "object-cover [transform:scaleX(-1)]",
-        isChrome ? "pointer-events-none fixed -left-[9999px] top-0 h-48 w-48 opacity-0" : "absolute inset-0 h-full w-full",
+        isChrome ? "h-[360px] w-[640px] max-w-none" : "absolute inset-0 h-full w-full",
       )}
       playsInline
       muted
@@ -191,7 +191,11 @@ export const CameraCapture = forwardRef<CameraCaptureHandle, CameraCaptureProps>
         </div>
       </div>
 
-      {isChrome && videoElement}
+      {isChrome && (
+        <div className="relative h-0 overflow-hidden" aria-hidden>
+          {videoElement}
+        </div>
+      )}
 
       <div className={clsx("space-y-4", isChrome ? "mt-4" : "mt-5")}>
         {!isChrome && (
