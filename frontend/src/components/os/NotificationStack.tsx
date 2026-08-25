@@ -41,14 +41,16 @@ export function NotificationStack({
     lines.forEach((line, index) => {
       cards.push({ key: `rec-${index}`, tone: "note", body: line });
     });
-  } else if (!isLoading && !error && predictionReady) {
-    cards.push({ key: "ready", tone: "ready", body: "Optical reading locked. Protocol notes incoming." });
-  } else if (!isLoading && !error && cards.length === 0) {
-    cards.push({ key: "empty", tone: "note", body: empty });
+  } else if (!isLoading && !error) {
+    cards.push({
+      key: predictionReady ? "ready" : "empty",
+      tone: predictionReady ? "ready" : "note",
+      body: empty,
+    });
   }
 
   return (
-    <div className="flex flex-col gap-3" aria-live="polite">
+    <div className="flex flex-col gap-3" aria-live="polite" data-prediction-ready={predictionReady}>
       <AnimatePresence initial={false}>
         {cards.map((card, index) => (
           <motion.div

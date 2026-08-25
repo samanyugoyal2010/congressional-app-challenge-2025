@@ -41,7 +41,7 @@ export function LiquidGauge({
         <div className="ds-gauge__liquid" style={{ height: `${percent}%` }}>
           {percent > 6 ? <span className="ds-gauge__meniscus" /> : null}
         </div>
-        <div className="ds-gauge__readout ds-display">{idle || percent === 0 ? "—" : `${percent}`}</div>
+        <div className="ds-gauge__readout ds-display">{idle || percent === 0 ? "—" : `${percent}%`}</div>
       </div>
     </div>
   );

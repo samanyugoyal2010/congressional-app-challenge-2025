@@ -57,7 +57,16 @@ export function ClinicalLens({
         } as CSSProperties
       }
     >
-      <svg className="ds-lens__ring" viewBox="0 0 100 100" aria-hidden="true">
+      <svg
+        className="ds-lens__ring"
+        viewBox="0 0 100 100"
+        role="meter"
+        aria-label="Model confidence"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        aria-valuetext={clamped > 0 ? `${percent} percent` : "No reading"}
+      >
         <circle
           cx="50"
           cy="50"
@@ -79,15 +88,7 @@ export function ClinicalLens({
           opacity={clamped > 0 ? 0.95 : 0.28}
         />
       </svg>
-      <div
-        className="ds-glass ds-glass--lens ds-lens__well"
-        role="meter"
-        aria-label="Model confidence"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percent}
-        aria-valuetext={clamped > 0 ? `${percent} percent` : "No reading"}
-      >
+      <div className="ds-glass ds-glass--lens ds-lens__well">
         {previewUrl ? (
           <Image
             src={previewUrl}
@@ -106,12 +107,12 @@ export function ClinicalLens({
           />
         ) : (
           <div className="ds-lens__empty">
-            <span className="ds-mono tracking-[0.28em]">○ empty well</span>
+            {children ? null : <span className="ds-mono tracking-[0.28em]">○ empty well</span>}
           </div>
         )}
         <p className="ds-lens__engrave">PHI on-device · HIPAA-ready · {status}</p>
         {children ? (
-          <div className="pointer-events-none absolute inset-0 z-10 flex items-end justify-center pb-10">
+          <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center px-8">
             <div className="pointer-events-auto">{children}</div>
           </div>
         ) : null}
