@@ -1,7 +1,9 @@
 "use client";
 
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import clsx from "clsx";
 import { Camera, CameraOff, Loader2, Video } from "lucide-react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { Glass } from "@/components/os/Glass";
 
 interface CameraCaptureProps {
   onCapture: (file: File) => void;
@@ -9,6 +11,7 @@ interface CameraCaptureProps {
   onStreamReady?: (stream: MediaStream | null) => void;
   onCaptureStart?: () => void;
   onCaptureEnd?: () => void;
+  variant?: "full" | "chrome";
 }
 
 interface CaptureState {
@@ -22,7 +25,7 @@ export type CameraCaptureHandle = {
 };
 
 export const CameraCapture = forwardRef<CameraCaptureHandle, CameraCaptureProps>(function CameraCapture(
-  { onCapture, onCancel, onStreamReady, onCaptureStart, onCaptureEnd }: CameraCaptureProps,
+  { onCapture, onCancel, onStreamReady, onCaptureStart, onCaptureEnd, variant = "full" }: CameraCaptureProps,
   ref,
 ) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -32,6 +35,7 @@ export const CameraCapture = forwardRef<CameraCaptureHandle, CameraCaptureProps>
     message: "Requesting camera access...",
   });
   const [internalCapturePending, setInternalCapturePending] = useState(false);
+  const isChrome = variant === "chrome";
 
   useEffect(() => {
     let isMounted = true;
@@ -79,6 +83,15 @@ export const CameraCapture = forwardRef<CameraCaptureHandle, CameraCaptureProps>
       onStreamReady?.(null);
     };
   }, [onStreamReady]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const stream = streamRef.current;
+    if (video && stream && video.srcObject !== stream) {
+      video.srcObject = stream;
+      void video.play();
+    }
+  }, [captureState.status, isChrome]);
 
   const handleCapture = useCallback(async () => {
     if (!videoRef.current) return;
@@ -149,61 +162,95 @@ export const CameraCapture = forwardRef<CameraCaptureHandle, CameraCaptureProps>
 
   const isReady = captureState.status === "ready";
 
+  const videoElement = (
+    <video
+      ref={videoRef}
+      className={clsx(
+        "object-cover [transform:scaleX(-1)]",
+        isChrome ? "h-[360px] w-[640px] max-w-none" : "absolute inset-0 h-full w-full",
+      )}
+      playsInline
+      muted
+      autoPlay
+    />
+  );
+
   return (
-    <div className="rounded-3xl border border-white/8 bg-slate-950/75 p-6 shadow-lg shadow-black/10">
+    <Glass material="regular" className={clsx("overflow-hidden rounded-[1.75rem] p-5", !isChrome && "p-6")}>
       <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-cyan-500/10 text-cyan-300">
+        <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/80 bg-white/70 text-ink shadow-sm">
           <Camera className="h-5 w-5" />
         </div>
         <div>
-          <p className="text-base font-semibold text-white">Live dermatoscopic capture</p>
-          <p className="text-sm text-slate-400">
-            The mirrored preview helps you centre the lesion before capturing a frame.
+          <p className="text-base font-semibold text-ink">Live dermatoscopic capture</p>
+          <p className="text-sm text-ink-muted">
+            {isChrome
+              ? "The clinical lens shows the live feed. Capture when the lesion is centred."
+              : "The mirrored preview helps you centre the lesion before capturing a frame."}
           </p>
         </div>
       </div>
 
-      <div className="mt-5 space-y-4">
-        <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/80">
-          {isReady && (
-            <div className="absolute left-4 top-4 z-10 inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-emerald-200">
-              <Video className="h-3 w-3" /> Live
-            </div>
-          )}
-          {isReady ? (
-            <video
-              ref={videoRef}
-              className="h-full w-full object-cover [transform:scaleX(-1)]"
-              playsInline
-              muted
-              autoPlay
-            />
-          ) : (
-            <div className="flex min-h-[240px] w-full flex-col items-center justify-center gap-3 p-8 text-center text-sm text-slate-300">
-              {captureState.status === "error" ? (
-                <>
-                  <CameraOff className="h-8 w-8 text-rose-400" />
-                  <p>{captureState.message}</p>
-                </>
-              ) : (
-                <>
-                  <Loader2 className="h-8 w-8 animate-spin text-cyan-300" />
-                  <p>{captureState.message}</p>
-                </>
+      {isChrome && (
+        <div className="relative h-0 overflow-hidden" aria-hidden>
+          {videoElement}
+        </div>
+      )}
+
+      <div className={clsx("space-y-4", isChrome ? "mt-4" : "mt-5")}>
+        {!isChrome && (
+          <div className="relative min-h-[240px] overflow-hidden rounded-[22px] border border-white/80 bg-stone-100/80">
+            {isReady && (
+              <div className="absolute left-4 top-4 z-10 inline-flex items-center gap-1 rounded-full border border-teal/20 bg-teal/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-teal-deep">
+                <Video className="h-3 w-3" /> Live
+              </div>
+            )}
+            {videoElement}
+            {!isReady && (
+              <div className="absolute inset-0 z-10 flex min-h-[240px] w-full flex-col items-center justify-center gap-3 p-8 text-center text-sm text-ink-muted">
+                {captureState.status === "error" ? (
+                  <>
+                    <CameraOff className="h-8 w-8 text-rose-500" />
+                    <p role="alert">{captureState.message}</p>
+                  </>
+                ) : (
+                  <>
+                    <Loader2 className="h-8 w-8 animate-spin text-ink-muted" />
+                    <p>{captureState.message}</p>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="space-y-4 rounded-[22px] border border-white/70 bg-white/45 p-4 text-sm text-ink">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-3">
+              <p className="font-medium text-ink">Capture tips</p>
+              {isChrome && isReady && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-teal/20 bg-teal/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-teal-deep">
+                  <Video className="h-3 w-3" /> Live
+                </span>
               )}
             </div>
-          )}
-        </div>
-
-        <div className="space-y-4 rounded-2xl border border-white/8 bg-slate-900/65 p-4 text-sm text-slate-200">
-          <div className="space-y-2">
-            <p className="font-medium text-white">Capture tips</p>
-            <ul className="space-y-1 text-slate-300">
+            <ul className="space-y-1 text-ink-muted">
               <li>Keep the lesion centred and fill most of the frame.</li>
               <li>Use soft, even lighting to minimise glare.</li>
               <li>Retake if the preview looks blurred or shadowed.</li>
             </ul>
           </div>
+
+          {isChrome && !isReady && (
+            <div className="flex items-center gap-2 text-ink-muted">
+              {captureState.status === "error" ? (
+                <CameraOff className="h-4 w-4 text-rose-500" />
+              ) : (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              )}
+              <p className={captureState.status === "error" ? "text-rose-700" : undefined}>{captureState.message}</p>
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
@@ -219,7 +266,7 @@ export const CameraCapture = forwardRef<CameraCaptureHandle, CameraCaptureProps>
                 }
               }}
               disabled={!isReady || internalCapturePending}
-              className="inline-flex items-center gap-2 rounded-full bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-porcelain transition hover:bg-teal-deep disabled:cursor-not-allowed disabled:bg-ink/20 disabled:text-ink-muted"
               type="button"
             >
               {internalCapturePending ? (
@@ -236,7 +283,7 @@ export const CameraCapture = forwardRef<CameraCaptureHandle, CameraCaptureProps>
             </button>
             <button
               onClick={handleCancel}
-              className="text-sm font-medium text-slate-300 transition hover:text-white"
+              className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-ink-muted transition hover:text-ink"
               type="button"
             >
               Cancel
@@ -244,15 +291,14 @@ export const CameraCapture = forwardRef<CameraCaptureHandle, CameraCaptureProps>
           </div>
 
           {captureState.status === "error" && captureState.message && (
-            <p className="rounded-xl border border-rose-400/40 bg-rose-500/10 p-3 text-xs text-rose-200">
+            <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
               {captureState.message}
             </p>
           )}
         </div>
       </div>
-    </div>
+    </Glass>
   );
 });
 
 CameraCapture.displayName = "CameraCapture";
- 
