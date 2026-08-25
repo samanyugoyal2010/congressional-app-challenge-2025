@@ -16,7 +16,6 @@ import {
   Microscope,
   ShieldCheck,
   Sparkles,
-  Upload,
 } from "lucide-react";
 import { CameraCapture, type CameraCaptureHandle } from "@/components/CameraCapture";
 import { Accordion } from "@/components/os/Accordion";
