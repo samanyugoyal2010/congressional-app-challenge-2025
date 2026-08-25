@@ -428,18 +428,13 @@ export default function Home() {
                     isLoading={isLoading}
                   >
                     {!previewUrl && !cameraStream && (
-                      <div className="flex flex-col items-center justify-center gap-3 px-8 text-center">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/80 bg-white/70 text-ink shadow-sm">
-                          <Upload className="h-5 w-5" />
-                        </div>
-                        <div>
-                          <p className="text-base font-medium text-ink">
-                            {selectedFile ? selectedFile.name : "Drop your dermatoscopic image here"}
-                          </p>
-                          <p className="mt-1 text-sm text-ink-muted">
-                            High-resolution JPEG/PNG · Clinic-authorised devices only
-                          </p>
-                        </div>
+                      <div className="max-w-[15rem] rounded-full border border-white/80 bg-white/75 px-4 py-3 text-center shadow-sm">
+                        <p className="text-sm font-medium text-ink">
+                          {selectedFile ? selectedFile.name : "Drop your dermatoscopic image here"}
+                        </p>
+                        <p className="mt-1 text-[11px] leading-snug text-ink-muted">
+                          High-resolution JPEG/PNG · Clinic-authorised devices only
+                        </p>
                       </div>
                     )}
                   </ClinicalLens>
